@@ -161,6 +161,19 @@ static Key keys[] = {
     { 0, XF86XK_MonBrightnessDown, spawn,          SHCMD("xbacklight -dec 10") },
 };
 
+/*
+ * Raw keycode of an extra key that will act as MODKEY, useful for keys that
+ * have no keysym assigned ("NoSymbol" in xev). The keycode is assigned the
+ * 'extramodsym' keysym, which should correspond to MODKEY, and it's added to
+ * the modifier map of MODKEY. Set to 0 to disable. To see the keycode of a
+ * key, run:
+ *
+ *     $ xev -event keyboard
+ *
+ */
+static const unsigned int extramodkey = 149;      /* X201T screen button */
+static const KeySym       extramodsym = XK_Alt_L; /* Must match MODKEY */
+
 /* button definitions */
 /* click can be ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle, ClkClientWin, or ClkRootWin */
 static Button buttons[] = {

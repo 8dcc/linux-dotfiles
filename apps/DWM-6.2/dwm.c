@@ -239,6 +239,7 @@ static void updatebarpos(Monitor *m);
 static void updatebars(void);
 static void updateclientlist(void);
 static int updategeom(void);
+static void updateextramod(void);
 static void updatenumlockmask(void);
 static void updatesizehints(Client *c);
 static void updatestatus(void);
@@ -1189,6 +1190,9 @@ mappingnotify(XEvent *e)
 	XRefreshKeyboardMapping(ev);
 	if (ev->request == MappingKeyboard)
 		grabkeys();
+	/* Restore our mapping, in case it was overwritten (e.g. setxkbmap) */
+	if (ev->request != MappingPointer)
+		updateextramod();
 }
 
 void
@@ -1713,6 +1717,7 @@ setup(void)
 		|LeaveWindowMask|StructureNotifyMask|PropertyChangeMask;
 	XChangeWindowAttributes(dpy, root, CWEventMask|CWCursor, &wa);
 	XSelectInput(dpy, root, wa.event_mask);
+	updateextramod();
 	grabkeys();
 	focus(NULL);
 }
@@ -2120,6 +2125,40 @@ updategeom(void)
 		selmon = wintomon(root);
 	}
 	return dirty;
+}
+
+void
+updateextramod(void)
+{
+	KeySym keysym = extramodsym;
+	XModifierKeymap *modmap;
+	int i, modindex;
+
+	if (!extramodkey)
+		return;
+
+	/* Only change the mapping when needed, since every change generates a
+	 * MappingNotify, which calls this function again. */
+	if (XKeycodeToKeysym(dpy, extramodkey, 0) != extramodsym)
+		XChangeKeyboardMapping(dpy, extramodkey, 1, &keysym, 1);
+
+	/* Index of the modifier row used by MODKEY (e.g. Mod1MapIndex) */
+	for (modindex = 0; modindex < 8; modindex++)
+		if (MODKEY & (1 << modindex))
+			break;
+
+	modmap = XGetModifierMapping(dpy);
+	for (i = 0; i < modmap->max_keypermod; i++)
+		if (modmap->modifiermap[modindex * modmap->max_keypermod + i]
+			== extramodkey)
+			break;
+	if (i >= modmap->max_keypermod) {
+		modmap = XInsertModifiermapEntry(modmap, extramodkey, modindex);
+		if (XSetModifierMapping(dpy, modmap) != MappingSuccess)
+			fprintf(stderr, "dwm: could not add keycode %u to MODKEY\n",
+				extramodkey);
+	}
+	XFreeModifiermap(modmap);
 }
 
 void
