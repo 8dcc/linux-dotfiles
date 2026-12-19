@@ -94,7 +94,7 @@ static const char* dmenucmd[] = {
     NULL
 };
 static const char* termcmd[] = { "st", NULL };
-static const char* layoutmenu_cmd = "dwm-menu-layout";
+static const char* layoutmenu_cmd = NULL;
 
 static Key keys[] = {
     /* modifier         key        function        argument */
@@ -159,7 +159,6 @@ static Button buttons[] = {
     /* click                event mask      button          function        argument */
     { ClkWsBar,             0,              Button1,        viewws,         {0} },
     { ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
-    { ClkLtSymbol,          0,              Button3,        layoutmenu,     {0} },
     { ClkWinTitle,          0,              Button2,        zoom,           {0} },
     { ClkStatusText,        0,              Button2,        spawn,          {.v = termcmd } },
     { ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} },

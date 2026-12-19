@@ -42,7 +42,6 @@ dist: clean
 
 install: all
 	install -D -m 755 dwm -t ${DESTDIR}${PREFIX}/bin
-	install -D -m 755 scripts/dwm-menu-layout -t ${DESTDIR}${PREFIX}/bin
 	install -D -m 755 scripts/dwm-menu-quit -t ${DESTDIR}${PREFIX}/bin
 	install -D -m 755 dwm.desktop -t ${DESTDIR}${PREFIX}/share/xsessions
 	install -D -m 755 dwm.svg -t ${DESTDIR}${PREFIX}/share/icons
