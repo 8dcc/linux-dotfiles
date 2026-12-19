@@ -1,24 +1,60 @@
-#!/bin/sh
+#!/usr/bin/env bash
+#
+# TODO: License comment
+#
+# -----------------------------------------------------------------------------
+#
+# Dependencies for Arch: xorg-xrandr xbindkeys xf86-input-wacom
 
-######################
-deviceid="15"
-font="dina:size=7"
-######################
 
-choice=`cat <<EOF | xmenu
+# List of affected Wacom devices. Obtain from:
+#   xsetwacom list devices
+DEVICES=(
+    "Wacom Serial Penabled 2FG Touchscreen Pen stylus"
+    "Wacom Serial Penabled 2FG Touchscreen Pen eraser"
+    "Wacom Serial Penabled 2FG Touchscreen Finger touch"
+)
 
- Normal	0
- Left	1
- Right	2
- Inverted	3
- Exit	4
+usage() {
+    echo "Usage: $0 [mirror|orientation]"
+    exit 1
+}
 
-EOF`
+unknown_orientation() {
+    echo "Error: unknown orientation '$1'" >&2
+    exit 1
+}
 
-case "$choice" in
-	3) xrandr -o 2; xsetwacom set $deviceid Rotate half ;;
-	1) xrandr -o 3; xsetwacom set $deviceid Rotate cw ;;
-	2) xrandr -o 1; xsetwacom set $deviceid Rotate ccw ;;
-	0) xrandr -o 0; xsetwacom set $deviceid Rotate none ;;
-	4) exit 0 ;;
+[ $# -ne 1 ] && usage
+
+case "$1" in
+    mirror)
+	current=$(xrandr -q --verbose | grep ' connected' | grep -oP '(?<=\) )(normal|left|inverted|right)(?= \()' | head -1)
+        case "$current" in
+            normal)   nextOrient="inverted"; nextRotate="half" ;;
+            inverted) nextOrient="normal";   nextRotate="none" ;;
+            left)     nextOrient="right";    nextRotate="cw"   ;;
+            right)    nextOrient="left";     nextRotate="ccw"  ;;
+            *)        unknown_orientation "$current" ;;
+        esac
+        ;;
+    orientation)
+        current=$(xsetwacom get "${DEVICES[0]}" Rotate)
+        case "$current" in
+            none) nextOrient="right";  nextRotate="cw"   ;;
+            cw)   nextOrient="normal"; nextRotate="none" ;;
+            half) nextOrient="left";   nextRotate="ccw"  ;;
+            ccw)  nextOrient="normal"; nextRotate="none" ;;
+            *)    unknown_orientation "$current" ;;
+        esac
+        ;;
+    *)
+        usage
+        ;;
 esac
+
+xrandr -o "$nextOrient"
+for device in "${DEVICES[@]}"; do
+    xsetwacom set "$device" Rotate "$nextRotate"
+done
+
