@@ -8,6 +8,7 @@
 config.h
 !/app/XMENU/config.h
 !/apps/ST-0.9.3/config.h
+!/apps/DWM-6.2/config.h
 
 # ------------------------------------------------------
 

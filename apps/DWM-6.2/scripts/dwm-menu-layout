@@ -1,9 +1,0 @@
-#!/bin/sh
-
-cat <<EOF | xmenu
-
-[T] - Tiled layout	0
-[F] - Floating layout	1
-[M] - Monocle layout	2
-
-EOF
