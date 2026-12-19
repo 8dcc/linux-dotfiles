@@ -19,22 +19,15 @@ options:
 
 ${OBJ}: config.h config.mk
 
-config.h:
-	cp config.def.h $@
-
 dwm: ${OBJ}
 	${CC} -o $@ ${OBJ} ${LDFLAGS}
 
 clean:
 	rm -f dwm ${OBJ} dwm-${VERSION}.tar.gz
 
-# Remove config.h because I use config.def.h
-cleaner: clean
-	rm -f config.h
-
 dist: clean
 	mkdir -p dwm-${VERSION}
-	cp -R LICENSE Makefile README config.def.h config.mk\
+	cp -R LICENSE Makefile README config.h config.mk\
 		dwm.1 drw.h util.h ${SRC} dwm.png transient.c dwm-${VERSION}
 	tar -cf dwm-${VERSION}.tar dwm-${VERSION}
 	gzip dwm-${VERSION}.tar
@@ -57,4 +50,4 @@ uninstall:
 		${DESTDIR}${PREFIX}/share/xsessions/dwm.desktop\
 		${DESTDIR}${PREFIX}/share/icons/dwm.svg
 
-.PHONY: all options clean cleaner dist install uninstall
+.PHONY: all options clean dist install uninstall
